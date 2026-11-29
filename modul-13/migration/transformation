@@ -1,0 +1,12 @@
+# Transformasi data MySQL ke TiDB
+
+Struktur 8 tabel di TiDB dibuat sama dengan MySQL, sehingga transformasinya sedikit:
+
+| Perubahan | Keterangan |
+|---|---|
+| Kolom ID header transaksi | `id_masuk` dan `id_keluar` memakai BIGINT UNSIGNED AUTO_RANDOM (ciri TiDB agar ID tersebar antar node) |
+| ID lama dipertahankan | Dimuat dengan `SET @@allow_auto_random_explicit_insert = true;` agar relasi header-detail tidak putus |
+| Urutan muat | pabrik, toko_cabang, pengguna, barang, lalu barang_masuk, barang_keluar, kemudian kedua tabel detail |
+| Stok | Tetap di kolom `barang.jumlah_stok` dan `barang.stok_rusak`, tidak dipisah |
+| Foreign key | Dipertahankan di dalam TiDB. Relasi ke RETUR dan LOG_AKTIVITAS (tetap di MySQL) dijaga aplikasi |
+| Perlu dicek | Tipe data, jenis_toko, dan nilai ENUM harus sama dengan sumber (periksa dengan DESCRIBE) |
